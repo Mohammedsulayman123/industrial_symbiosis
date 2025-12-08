@@ -1,0 +1,24 @@
+.synbio-chat ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.synbio-chat ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: 999px;
+}
+
+.synbio-chat ::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.8);
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.4);
+}
+
+.synbio-chat ::-webkit-scrollbar-thumb:hover {
+  background: rgba(129, 140, 248, 0.95);
+}
+
+.synbio-chat {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 102, 241, 0.7) rgba(255, 255, 255, 0.05);
+}
+
