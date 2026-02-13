@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: industrial_symbiosis
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  python-worker:
+    build:
+      context: .
+      dockerfile: python_worker/Dockerfile
+    container_name: industrial-symbiosis-worker
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      PORT: 5000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+    volumes:
+      - ./uploads:/app/uploads
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: industrial-symbiosis-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      DATABASE_URL: "host=db port=5432 user=postgres password=postgres dbname=industrial_symbiosis sslmode=disable"
+      PYTHON_WORKER_URL: "http://python-worker:5000"
+      UPLOAD_DIR: "./uploads"
+      GEMINI_API_KEY: "${GEMINI_API_KEY}"
+      ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+      python-worker:
+        condition: service_started
+    networks:
+      - app-network
+    volumes:
+      - ./uploads:/app/uploads
+
+volumes:
+  db_data:
+
+networks:
+  app-network:
+    driver: bridge
